@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Bank Statement Studio</title>
+<style>
+:root{
+  --bg:#0b1220;--panel:#111c2e;--panel2:#16243a;--line:rgba(178,198,225,.13);
+  --text:#edf3fb;--muted:#91a2ba;--mint:#69e0c0;--blue:#7da8ff;--gold:#f1c77b;
+  --danger:#ff8d9b;--shadow:0 22px 70px rgba(0,0,0,.28);--radius:20px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,rgba(72,115,190,.18),transparent 35%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{border-right:1px solid var(--line);padding:25px 17px;background:rgba(10,17,29,.72);display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px}
+.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#80f0d2,#5288f3);display:grid;place-items:center;color:#071521;font-weight:900;font-size:19px;box-shadow:0 8px 25px rgba(105,224,192,.2)}
+.brand-name{font-weight:750;letter-spacing:-.4px}.brand-sub{font-size:10px;color:var(--muted);letter-spacing:1.6px;text-transform:uppercase;margin-top:3px}
+.nav-label{font-size:10px;letter-spacing:1.7px;text-transform:uppercase;color:#70829c;padding:0 12px;margin:0 0 8px}
+.nav{display:grid;gap:6px}
+.nav button{width:100%;border:1px solid transparent;background:transparent;color:#a9b8cc;padding:12px 13px;border-radius:12px;text-align:left;display:flex;align-items:center;gap:12px;font-size:13px}
+.nav button:hover,.nav button.active{background:linear-gradient(100deg,rgba(105,224,192,.13),rgba(125,168,255,.07));border-color:rgba(105,224,192,.18);color:#f3fbff}
+.nav .ico{width:20px;text-align:center;font-size:16px}
+.side-bottom{margin-top:auto;display:grid;gap:12px}
+.local-note{border:1px solid var(--line);background:rgba(22,36,58,.65);padding:13px;border-radius:14px;font-size:11px;color:var(--muted);line-height:1.55}
+.local-note strong{color:var(--mint);display:block;margin-bottom:4px;font-size:12px}
+.profile{display:flex;align-items:center;gap:10px;padding:9px 8px;border-top:1px solid var(--line)}
+.avatar{width:34px;height:34px;border-radius:50%;background:#253c59;color:#bde9df;display:grid;place-items:center;font-size:12px;font-weight:700}
+.profile small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+main{padding:30px clamp(18px,4vw,54px) 50px;max-width:1600px;width:100%;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:34px}
+.eyebrow{color:var(--mint);font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:750}
+h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1.1px;margin:8px 0 7px}
+.subtitle{color:var(--muted);font-size:13px;line-height:1.6}
+.top-actions{display:flex;align-items:center;gap:10px}
+.status{border:1px solid rgba(105,224,192,.2);color:#a9f0dd;background:rgba(105,224,192,.08);padding:9px 12px;border-radius:99px;font-size:11px;white-space:nowrap}
+.btn{border:1px solid var(--line);background:#1b2a40;color:var(--text);border-radius:11px;padding:10px 14px;font-size:12px;font-weight:650;transition:.2s}
+.btn:hover{transform:translateY(-1px);border-color:rgba(125,168,255,.5)}
+.btn.primary{background:linear-gradient(110deg,#78e5c7,#82aaff);color:#091725;border:0;box-shadow:0 8px 25px rgba(105,224,192,.14)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat{background:linear-gradient(145deg,rgba(22,36,58,.95),rgba(16,27,44,.85));border:1px solid var(--line);border-radius:17px;padding:17px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}
+.stat-icon{width:30px;height:30px;border-radius:10px;background:rgba(125,168,255,.12);display:grid;place-items:center;color:var(--blue)}
+.stat-value{font-size:25px;font-weight:750;letter-spacing:-.8px;margin:12px 0 4px}
+.stat-foot{font-size:10px;color:#8497b0}
+.content-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.8fr);gap:17px}
+.panel{background:linear-gradient(145deg,rgba(19,31,50,.96),rgba(14,24,40,.96));border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}
+.panel h2{font-size:15px;margin:0;letter-spacing:-.2px}
+.panel p{color:var(--muted);font-size:11px;line-height:1.6;margin:6px 0 0}
+.drop{border:1px dashed rgba(125,168,255,.43);background:radial-gradient(ellipse at 50% 0%,rgba(105,224,192,.09),transparent 65%),rgba(9,17,29,.45);border-radius:17px;min-height:225px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:.2s}
+.drop.drag{border-color:var(--mint);background:rgba(105,224,192,.09)}
+.upload-icon{width:54px;height:54px;border-radius:17px;background:rgba(105,224,192,.12);display:grid;place-items:center;font-size:24px;margin-bottom:13px}
+.drop h3{font-size:15px;margin:0 0 7px}.drop p{max-width:330px;margin:0 0 16px}
+.file-meta{margin-top:13px;color:var(--mint);font-size:11px;overflow-wrap:anywhere}
+.hint{font-size:10px!important;color:#72849e!important;margin-top:14px!important}
+.quick-list{display:grid;gap:11px}
+.quick{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:13px;background:rgba(22,36,58,.42)}
+.quick-icon{width:34px;height:34px;border-radius:11px;background:rgba(125,168,255,.12);display:grid;place-items:center;flex:none}
+.quick strong{font-size:12px;display:block;margin:1px 0 4px}.quick span{font-size:10px;color:var(--muted);line-height:1.5;display:block}
+.section{margin-top:18px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:540px}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);font-size:11px}
+th{font-size:9px;color:#8295ae;text-transform:uppercase;letter-spacing:1.2px;background:rgba(8,15,26,.35)}
+td{color:#c7d3e3}tr:last-child td{border-bottom:0}
+.empty-row{text-align:center!important;color:var(--muted)!important;padding:24px!important}
+.tag{padding:5px 8px;border-radius:99px;font-size:9px;background:rgba(241,199,123,.1);color:var(--gold)}
+.workspace{display:none}
+.workspace.show{display:block}
+.dashboard.hide{display:none}
+.preview{height:440px;border:1px solid var(--line);border-radius:14px;background:#080e18;overflow:hidden}
+.preview iframe{width:100%;height:100%;border:0;background:white}
+.preview-empty{height:100%;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.notice{border:1px solid rgba(241,199,123,.2);background:rgba(241,199,123,.06);padding:12px 14px;border-radius:12px;color:#d9c69f;font-size:10px;line-height:1.6;margin-top:15px}
+.workspace-actions{display:flex;gap:9px;flex-wrap:wrap}
+.footer{color:#687b95;font-size:10px;text-align:center;margin-top:28px}
+.mobile-menu{display:none}
+@media(max-width:900px){.app{grid-template-columns:210px 1fr}.grid{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}}
+@media(max-width:640px){
+ .app{display:block}.sidebar{position:sticky;top:0;z-index:5;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line);display:block;background:rgba(10,17,29,.96);backdrop-filter:blur(15px)}
+ .brand{padding:0}.logo{width:36px;height:36px;border-radius:12px}.brand-name{font-size:14px}
+ .sidebar .nav-label,.sidebar .side-bottom{display:none}.nav{display:flex;overflow-x:auto;margin-top:12px;gap:6px;padding-bottom:2px}.nav button{width:auto;white-space:nowrap;padding:8px 10px;font-size:10px}.nav .ico{font-size:13px;width:auto}
+ main{padding:23px 14px 35px}.topbar{align-items:flex-start;margin-bottom:22px}.top-actions{flex-direction:column;align-items:flex-end}.status{font-size:9px;padding:7px 9px}.top-actions .btn{font-size:10px;padding:8px 10px}
+ .grid{gap:9px}.stat{padding:13px;border-radius:14px}.stat-value{font-size:21px}.stat-top{font-size:9px}.stat-foot{font-size:9px}
+ .panel{padding:15px;border-radius:16px}.drop{min-height:205px}.content-grid{gap:12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">B</div>
+      <div><div class="brand-name">Bank Statement Studio</div><div class="brand-sub">Financial document workspace</div></div>
+    </div>
+    <div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav">
+        <button class="active" data-page="dashboard"><span class="ico">▦</span> Dashboard</button>
+        <button data-page="workspace"><span class="ico">▤</span> PDF workspace</button>
+        <button data-page="history"><span class="ico">◷</span> Processing history</button>
+      </nav>
+    </div>
+    <div>
+      <div class="nav-label">Manage</div>
+      <nav class="nav">
+        <button data-page="review"><span class="ico">☷</span> Review queue</button>
+        <button data-page="settings"><span class="ico">⚙</span> Settings</button>
+      </nav>
+    </div>
+    <div class="side-bottom">
+      <div class="local-note"><strong>◉ Local-first design</strong>Documents are previewed in this browser prototype. No file is uploaded to a server by this page.</div>
+      <div class="profile"><div class="avatar">DS</div><div><b style="font-size:11px">Demo workspace</b><small>Prototype mode · Not authenticated</small></div></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">Your workspace / Overview</div>
+        <h1 id="pageTitle">Good to see you.</h1>
+        <div class="subtitle" id="pageSubtitle">A clearer way to review and organize bank statement data.</div>
+      </div>
+      <div class="top-actions">
+        <div class="status">● Browser prototype</div>
+        <button class="btn primary" id="topUpload">＋ Add statement</button>
+      </div>
+    </div>
+
+    <section class="dashboard" id="dashboardPage">
+      <div class="grid">
+        <div class="stat"><div class="stat-top">Statements processed <span class="stat-icon">▤</span></div><div class="stat-value" id="statFiles">0</div><div class="stat-foot">In this browser session</div></div>
+        <div class="stat"><div class="stat-top">Transactions found <span class="stat-icon">⇄</span></div><div class="stat-value">—</div><div class="stat-foot">Extraction engine coming next</div></div>
+        <div class="stat"><div class="stat-top">Need review <span class="stat-icon">⌕</span></div><div class="stat-value">—</div><div class="stat-foot">Review workflow coming next</div></div>
+        <div class="stat"><div class="stat-top">Reconciliation <span class="stat-icon">✓</span></div><div class="stat-value">—</div><div class="stat-foot">Validation engine coming next</div></div>
+      </div>
+      <div class="content-grid">
+        <div class="panel">
+          <div class="panel-head"><div><h2>Start with a bank statement</h2><p>Choose a PDF to open it in your private browser workspace.</p></div><span class="tag">STEP 01</span></div>
+          <div class="drop" id="dropZone">
+            <div class="upload-icon">⇧</div>
+            <h3>Drop your statement here</h3>
+            <p>Or select a PDF from your device to begin. This prototype previews the document only.</p>
+            <button class="btn primary" id="chooseFile">Choose PDF</button>
+            <div class="file-meta" id="selectedFile"></div>
+            <p class="hint">PDF files only · Use synthetic or dummy statements during development.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h2>Workspace guide</h2><p>What we'll add in the next development stages.</p></div></div>
+          <div class="quick-list">
+            <div class="quick"><div class="quick-icon">▤</div><div><strong>Statement extraction</strong><span>Read transaction rows, dates, narrations and balances from PDFs.</span></div></div>
+            <div class="quick"><div class="quick-icon">⌕</div><div><strong>Review and correct</strong><span>Check uncertain rows, edit values and identify possible duplicates.</span></div></div>
+            <div class="quick"><div class="quick-icon">⇩</div><div><strong>Excel workbook</strong><span>Export Transactions, Summary and Review Required sheets.</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel section">
+        <div class="panel-head"><div><h2>Recent statements</h2><p>Files selected during this browser session.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>File name</th><th>File size</th><th>Status</th><th>Action</th></tr></thead><tbody id="recentRows"><tr><td class="empty-row" colspan="4">No statements selected yet.</td></tr></tbody></table></div>
+      </div>
+    </section>
+
+    <section class="workspace" id="workspacePage">
+      <div class="panel">
+        <div class="panel-head"><div><h2>PDF document preview</h2><p id="previewName">Select a PDF to view it here.</p></div><div class="workspace-actions"><button class="btn" id="backDashboard">Back to dashboard</button><button class="btn primary" id="workspaceChoose">Choose PDF</button></div></div>
+        <div class="preview" id="preview"><div class="preview-empty">Your selected PDF preview will appear here.</div></div>
+        <div class="notice">Development prototype: this version previews a PDF locally in your browser. It does not yet extract transactions, perform OCR, authenticate users or save a processing history. Use dummy documents only.</div>
+      </div>
+    </section>
+
+    <section class="workspace" id="otherPage">
+      <div class="panel"><h2 id="otherTitle">Coming next</h2><p id="otherText">This section will be implemented in a later development phase.</p></div>
+    </section>
+    <div class="footer">BANK STATEMENT STUDIO · DEVELOPMENT PROTOTYPE · DO NOT USE WITH CONFIDENTIAL CLIENT DATA</div>
+  </main>
+</div>
+<input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
+<script>
+(() => {
+  const fileInput = document.getElementById('fileInput');
+  const dropZone = document.getElementById('dropZone');
+  const preview = document.getElementById('preview');
+  const recentRows = document.getElementById('recentRows');
+  let currentUrl = null;
+  let filesProcessed = 0;
+
+  const pages = {
+    dashboard: ['Good to see you.','A clearer way to review and organize bank statement data.'],
+    workspace: ['PDF workspace','Open and preview a statement in your browser.'],
+    history: ['Processing history','Your private processing history will be added in a later phase.'],
+    review: ['Review queue','Transactions requiring attention will appear here once extraction is implemented.'],
+    settings: ['Workspace settings','Security and account settings will be connected to the approved backend later.']
+  };
+
+  function showPage(page) {
+    document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+    document.getElementById('dashboardPage').classList.toggle('hide', page !== 'dashboard');
+    document.getElementById('workspacePage').classList.toggle('show', page === 'workspace');
+    document.getElementById('otherPage').classList.toggle('show', !['dashboard','workspace'].includes(page));
+    document.getElementById('otherTitle').textContent = pages[page][0];
+    document.getElementById('otherText').textContent = pages[page][1];
+    document.getElementById('pageTitle').textContent = pages[page][0];
+    document.getElementById('pageSubtitle').textContent = pages[page][1];
+  }
+
+  document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
+  document.getElementById('chooseFile').addEventListener('click', () => fileInput.click());
+  document.getElementById('workspaceChoose').addEventListener('click', () => fileInput.click());
+  document.getElementById('topUpload').addEventListener('click', () => fileInput.click());
+  document.getElementById('backDashboard').addEventListener('click', () => showPage('dashboard'));
+  fileInput.addEventListener('change', e => handleFiles(e.target.files));
+
+  ['dragenter','dragover'].forEach(ev => dropZone.addEventListener(ev, e => {e.preventDefault();dropZone.classList.add('drag');}));
+  ['dragleave','drop'].forEach(ev => dropZone.addEventListener(ev, e => {e.preventDefault();dropZone.classList.remove('drag');}));
+  dropZone.addEventListener('drop', e => handleFiles(e.dataTransfer.files));
+
+  function handleFiles(list) {
+    const file = list && list[0];
+    if (!file) return;
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      alert('Please select a PDF file.');
+      return;
+    }
+    if (currentUrl) URL.revokeObjectURL(currentUrl);
+    currentUrl = URL.createObjectURL(file);
+    filesProcessed++;
+    document.getElementById('statFiles').textContent = filesProcessed;
+    document.getElementById('selectedFile').textContent = 'Selected: ' + file.name;
+    document.getElementById('previewName').textContent = file.name + ' · ' + formatSize(file.size);
+    preview.innerHTML = '';
+    const frame = document.createElement('iframe');
+    frame.title = 'PDF preview';
+    frame.src = currentUrl;
+    preview.appendChild(frame);
+    recentRows.innerHTML = '';
+    const row = document.createElement('tr');
+    const name = document.createElement('td'); name.textContent = file.name;
+    const size = document.createElement('td'); size.textContent = formatSize(file.size);
+    const status = document.createElement('td'); status.innerHTML = '<span class="tag">Preview opened</span>';
+    const action = document.createElement('td');
+    const open = document.createElement('button'); open.className = 'btn'; open.textContent = 'Open preview';
+    open.addEventListener('click', () => showPage('workspace'));
+    action.appendChild(open);
+    row.append(name,size,status,action);
+    recentRows.appendChild(row);
+    showPage('workspace');
+    fileInput.value = '';
+  }
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+    return (bytes/(1024*1024)).toFixed(2) + ' MB';
+  }
+  window.addEventListener('beforeunload', () => { if (currentUrl) URL.revokeObjectURL(currentUrl); });
+})();
+</script>
+</body>
+</html>
